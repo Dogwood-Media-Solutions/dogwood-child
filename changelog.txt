@@ -2,6 +2,8 @@ Changelog - Dogwood Child Theme
 All notable changes to this theme will be documented in this file.
 Every release needs an entry here that starts with its version in square brackets. The release build stops without one.
 
+[5.0.1] - (12/09/2026)
+Push Test
 [5.0.0] - (12/09/2026)
 Major release. The theme is now identical on every site and updates itself from GitHub.
 Added
