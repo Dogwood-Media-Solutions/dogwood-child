@@ -193,4 +193,21 @@ add_action( 'admin_enqueue_scripts', 'dogwood_child_editor_button_styles' );
 /**
  * Theme updates from GitHub.
  */
+
+// Testing Console Log
+
+function console_log($data, $label = null) {
+
+    $output = json_encode($data, JSON_HEX_TAG);
+
+    $prefix = $label ? json_encode($label, JSON_HEX_TAG) . ', ' : '';
+
+
+
+    echo "<script>console.log({$prefix}{$output});</script>";
+
+}
+
+// Git Updater Below Stays
 require_once get_stylesheet_directory() . '/inc/updater.php';
+
