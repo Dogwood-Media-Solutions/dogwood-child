@@ -24,7 +24,7 @@
  * @package DogwoodChild
  */
 
-// Exit if accessed directly to prevent direct file access.
+// Exit if accessed directly to prevent direct file 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
