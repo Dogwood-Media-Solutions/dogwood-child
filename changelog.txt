@@ -1,0 +1,38 @@
+Changelog - Dogwood Child Theme
+All notable changes to this theme will be documented in this file.
+
+[4.5.0] - (10/25/2026)
+Added
+updated my_new_admin_menu_order() to make it safe against type mismatches and prevent potential array_search() errors.
+
+[4.4.0] - (08/25/2026)
+Added
+Removed the standalone admin_init redirect hook to prevent background Elementor AJAX/editor interruptions. Then fixed the menu slug to match the new menu slug.
+
+[4.3.0] - (08/05/2026)
+Added
+Styling the Wordpress admin button on page edit red to reduce client mistaken clicks.
+
+[4.2.0] - (08/04/2026)
+Added
+Added Changelog.txt to the root to track our theme changes over time.
+
+[4.1.0] - (07/14/2026)
+Added
+Included the Dogwood Tree asset directly in the theme root for reliable local file system access rather than relying on external URL references.
+
+[4.0.0] - (05/03/2025)
+Fixed
+Moved helper function outside the array definition to prevent fatal errors under PHP 8.3.
+
+[3.0.0] - (07/15/2024)
+Documentation
+Added descriptive code comments and inline documentation to clarify function functionality throughout the codebase.
+
+[2.0.0] - (02/22/2023)
+Security
+Defined ABSPATH check at the beginning of files to prevent direct file access and enhance security.
+
+[1.0.0] - (11/13/2021)
+Creation
+Initialization of original child theme built off of the Hello Elementor Theme.
