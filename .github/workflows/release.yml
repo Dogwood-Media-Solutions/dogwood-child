@@ -1,0 +1,91 @@
+# Checks the theme and builds a release.
+#
+# Runs on every push to main. A release is only made when the "Version" line in
+# style.css is higher than the last release, so day-to-day commits ship nothing.
+#
+# REQUIRE_APPROVAL below decides what happens to a new release:
+#   "true"   It is published as a PRE-RELEASE. No site sees it. Test the zip on a
+#            staging site, then on GitHub open the release, choose Edit, untick
+#            "Set as a pre-release", tick "Set as the latest release" and save.
+#            From that moment every site picks it up.
+#   "false"  It goes to every site as soon as the build finishes.
+
+name: Release theme
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  REQUIRE_APPROVAL: "true"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: PHP ${{ matrix.php }} syntax check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["7.4", "8.3", "8.6"]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: none
+
+      - name: Check every PHP file for syntax errors
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+
+  release:
+    name: Build and publish
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build the theme zip
+        id: build
+        run: bash .github/scripts/build-release.sh
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          if gh release view "v${VERSION}" >/dev/null 2>&1; then
+            echo "::notice::v${VERSION} is already released. Nothing published. Raise Version in style.css to ship a new release."
+            exit 0
+          fi
+
+          FLAGS=()
+          if [ "${REQUIRE_APPROVAL}" = "true" ]; then
+            FLAGS+=(--prerelease)
+          fi
+
+          gh release create "v${VERSION}" \
+            "dist/dogwood-child.zip" "dist/update.json" \
+            --target "${GITHUB_SHA}" \
+            --title "Dogwood Child ${VERSION}" \
+            --notes-file dist/notes.md \
+            "${FLAGS[@]}"
+
+          if [ "${REQUIRE_APPROVAL}" = "true" ]; then
+            echo "::notice::v${VERSION} is published as a pre-release. Sites will not see it until you mark it as the latest release."
+          else
+            echo "::notice::v${VERSION} is live. Sites pick it up at their next update check."
+          fi

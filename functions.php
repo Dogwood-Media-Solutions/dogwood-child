@@ -2,7 +2,11 @@
 /**
  * Dogwood Theme functions and definitions
  *
- * @package HelloElementorChild
+ * This file is the same on every Dogwood site and is replaced on every update.
+ * Do not add site-specific code here. It belongs in the Dogwood Utility plugin:
+ * wp-content/plugins/dogwood-utility/functions/
+ *
+ * @package DogwoodChild
  */
 
 // Exit if accessed directly to prevent direct file access.
@@ -12,8 +16,27 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /**
  * Define Child Theme Constants
+ *
+ * The version is read from the style.css header, so it lives in one place only.
  */
-define( 'CHILD_THEME_DOGWOOD_VERSION', '4.6.0' );
+if ( ! defined( 'CHILD_THEME_DOGWOOD_VERSION' ) ) {
+	define( 'CHILD_THEME_DOGWOOD_VERSION', (string) wp_get_theme( get_stylesheet() )->get( 'Version' ) );
+}
+
+/**
+ * Cache-busting version for a file in this theme.
+ * Uses the file's last-modified time, so browsers and page caches fetch a fresh
+ * copy as soon as the file changes. Falls back to the theme version.
+ *
+ * @param string $relative_path Path inside the theme folder, for example 'style.css'.
+ * @return string
+ */
+function dogwood_child_asset_version( $relative_path ) {
+	$file = get_stylesheet_directory() . '/' . ltrim( $relative_path, '/' );
+	$time = file_exists( $file ) ? filemtime( $file ) : false;
+
+	return $time ? (string) $time : CHILD_THEME_DOGWOOD_VERSION;
+}
 
 /**
  * Load child theme css.
@@ -29,23 +52,25 @@ function dogwood_enqueue_styles() {
 		'dogwood-theme-css',
 		get_stylesheet_directory_uri() . '/style.css',
 		$deps,
-		CHILD_THEME_DOGWOOD_VERSION,
+		dogwood_child_asset_version( 'style.css' ),
 		'all'
 	);
 }
 add_action( 'wp_enqueue_scripts', 'dogwood_enqueue_styles', 20 );
 
-/* ==========================================================================
-ADD YOUR CUSTOM CODES BELOW THIS LINE
-========================================================================== */
-
 /**
- * Register custom admin menu item targeting Elementor Theme Builder directly
+ * Register custom admin menu item targeting Elementor Theme Builder directly.
+ * Only shown when Elementor Pro is running: without it there is no Theme Builder
+ * and the link would land on an "Invalid post type" error.
  */
 function dogwood_add_theme_builder_menu() {
+	if ( ! defined( 'ELEMENTOR_PRO_VERSION' ) ) {
+		return;
+	}
+
 	add_menu_page(
-		'Theme Builder',
-		'Theme Builder',
+		__( 'Theme Builder', 'dogwood-child' ),
+		__( 'Theme Builder', 'dogwood-child' ),
 		'manage_options',
 		'edit.php?post_type=elementor_library&tabs_group=theme',
 		'',
@@ -92,63 +117,80 @@ function dogwood_admin_menu_order( $menu_order ) {
 }
 
 /**
+ * Whether this theme brands the login screen. On by default.
+ *
+ * To switch it off on one site (for example when LoginPress or Colorlib Login
+ * Customizer manages the login screen), add this line to the Dogwood Utility plugin:
+ *
+ *     add_filter( 'dogwood_child_login_branding', '__return_false' );
+ *
+ * @return bool
+ */
+function dogwood_child_login_branding_enabled() {
+	return (bool) apply_filters( 'dogwood_child_login_branding', true );
+}
+
+/**
  * Custom Login Logo
+ * The rules live in assets/css/login.css.
  */
 function dogwood_login_logo() {
-	$logo_url = get_stylesheet_directory_uri() . '/assets/images/cropped-DMSTree.png';
-	?>
-	<style type="text/css">
-		body.login div#login h1 a {
-			background-image: url(<?php echo esc_url( $logo_url ); ?>);
-			padding-bottom: 30px;
-			background-size: contain;
-			width: 100%;
-		}
-	</style>
-	<?php
+	if ( ! dogwood_child_login_branding_enabled() ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'dogwood-child-login',
+		get_stylesheet_directory_uri() . '/assets/css/login.css',
+		array( 'login' ),
+		dogwood_child_asset_version( 'assets/css/login.css' )
+	);
 }
 add_action( 'login_enqueue_scripts', 'dogwood_login_logo' );
 
-// Point the login logo at the site instead of wordpress.org.
-add_filter( 'login_headerurl', function () {
-	return home_url( '/' );
-} );
-add_filter( 'login_headertext', function () {
-	return get_bloginfo( 'name' );
-} );
+/**
+ * Point the login logo at the site instead of wordpress.org.
+ *
+ * @param string $url Default link.
+ * @return string
+ */
+function dogwood_child_login_header_url( $url ) {
+	return dogwood_child_login_branding_enabled() ? home_url( '/' ) : $url;
+}
+add_filter( 'login_headerurl', 'dogwood_child_login_header_url' );
 
 /**
- * Styling the WordPress Admin Button Red to Reduce Client Mistakes
- * (.editor-header = WP 6.6+, .edit-post-header = older WP)
+ * Use the site name as the login logo's text.
+ *
+ * @param string $text Default text.
+ * @return string
  */
-add_action( 'admin_head', function () {
-	?>
-	<style>
-		.editor-header a.components-button[href*="post.php"],
-		.editor-header a[href*="action=edit"],
-		.edit-post-header a.components-button[href*="post.php"],
-		.edit-post-header a[href*="action=edit"],
-		#elementor-switch-mode-button,
-		.elementor-switch-mode-wrapper a,
-		.components-button.elementor-switch-mode-off {
-			background-color: #dc3545 !important;
-			color: #ffffff !important;
-			border: 1px solid #dc3545 !important;
-			font-weight: 600 !important;
-			opacity: 1 !important;
-			box-shadow: none !important;
-		}
+function dogwood_child_login_header_text( $text ) {
+	return dogwood_child_login_branding_enabled() ? get_bloginfo( 'name' ) : $text;
+}
+add_filter( 'login_headertext', 'dogwood_child_login_header_text' );
 
-		.editor-header a.components-button[href*="post.php"]:hover,
-		.editor-header a[href*="action=edit"]:hover,
-		.edit-post-header a.components-button[href*="post.php"]:hover,
-		.edit-post-header a[href*="action=edit"]:hover,
-		#elementor-switch-mode-button:hover,
-		.elementor-switch-mode-wrapper a:hover {
-			background-color: #bd2130 !important;
-			color: #ffffff !important;
-			border-color: #b21f2d !important;
-		}
-	</style>
-	<?php
-} );
+/**
+ * Styling the WordPress Admin Button Red to Reduce Client Mistakes.
+ * The rules live in assets/css/editor-button.css and load on editing screens only.
+ *
+ * @param string $hook_suffix The admin page being loaded.
+ */
+function dogwood_child_editor_button_styles( $hook_suffix ) {
+	if ( ! in_array( $hook_suffix, array( 'post.php', 'post-new.php', 'site-editor.php' ), true ) ) {
+		return;
+	}
+
+	wp_enqueue_style(
+		'dogwood-child-editor-button',
+		get_stylesheet_directory_uri() . '/assets/css/editor-button.css',
+		array(),
+		dogwood_child_asset_version( 'assets/css/editor-button.css' )
+	);
+}
+add_action( 'admin_enqueue_scripts', 'dogwood_child_editor_button_styles' );
+
+/**
+ * Theme updates from GitHub.
+ */
+require_once get_stylesheet_directory() . '/inc/updater.php';

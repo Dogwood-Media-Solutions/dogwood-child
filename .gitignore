@@ -1,0 +1,7 @@
+# Made by the release build. Never commit these.
+/build/
+/dist/
+
+# Computer clutter
+.DS_Store
+Thumbs.db

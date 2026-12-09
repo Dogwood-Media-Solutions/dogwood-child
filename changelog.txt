@@ -1,5 +1,33 @@
 Changelog - Dogwood Child Theme
 All notable changes to this theme will be documented in this file.
+Every release needs an entry here that starts with its version in square brackets. The release build stops without one.
+
+[5.0.0] - (12/09/2026)
+Major release. The theme is now identical on every site and updates itself from GitHub.
+Added
+Theme updates from GitHub releases (inc/updater.php): update check, auto-update, SHA-256 check of the downloaded zip, and a guard that keeps the theme in its existing folder.
+Update URI header, so wordpress.org can never offer an update for this theme.
+Requires at least, Requires PHP and Tested up to headers.
+dogwood_child_login_branding filter to switch the login branding off on one site.
+GitHub workflow that checks PHP syntax and builds each release.
+New theme image for 5.0.0.
+Changed
+Site-specific code and styles no longer live in this theme. They move to the Dogwood Utility plugin. The "add your custom codes below this line" marker is gone.
+Theme version is read from style.css instead of being typed in functions.php as well.
+Stylesheets use the file's modified time for cache-busting, so edits show without a manual version bump.
+Login logo and red editor button styles moved out of inline style blocks into assets/css/login.css and assets/css/editor-button.css. The editor button styles load on editing screens only.
+Login link and title filters are named functions, so a site can unhook them.
+style.css header rewritten: one Author, one Author URI, accurate description, text domain dogwood-child.
+Theme image resized from 2500x1875 to 1200x900.
+Fixed
+Theme Builder menu item no longer shows when Elementor Pro is not running.
+Removed
+changelog.txt is no longer included in the zip installed on sites. It stays in the repository.
+
+[4.6.0] - (date not recorded)
+Entry added in 5.0.0, from comparing the 4.6.0 files with the 4.5.0 entry below. No entry was written at the time.
+Changed
+Theme functions carry the dogwood_ prefix: my_new_admin_menu_order() became dogwood_admin_menu_order().
 
 [4.5.0] - (10/25/2026)
 Added

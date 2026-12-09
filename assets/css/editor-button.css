@@ -1,0 +1,30 @@
+/*
+ * Colours the buttons that switch a page back to the WordPress editor red,
+ * so clients do not click them by mistake.
+ * (.editor-header = WP 6.6+, .edit-post-header = older WP)
+ */
+.editor-header a.components-button[href*="post.php"],
+.editor-header a[href*="action=edit"],
+.edit-post-header a.components-button[href*="post.php"],
+.edit-post-header a[href*="action=edit"],
+#elementor-switch-mode-button,
+.elementor-switch-mode-wrapper a,
+.components-button.elementor-switch-mode-off {
+	background-color: #dc3545 !important;
+	color: #ffffff !important;
+	border: 1px solid #dc3545 !important;
+	font-weight: 600 !important;
+	opacity: 1 !important;
+	box-shadow: none !important;
+}
+
+.editor-header a.components-button[href*="post.php"]:hover,
+.editor-header a[href*="action=edit"]:hover,
+.edit-post-header a.components-button[href*="post.php"]:hover,
+.edit-post-header a[href*="action=edit"]:hover,
+#elementor-switch-mode-button:hover,
+.elementor-switch-mode-wrapper a:hover {
+	background-color: #bd2130 !important;
+	color: #ffffff !important;
+	border-color: #b21f2d !important;
+}

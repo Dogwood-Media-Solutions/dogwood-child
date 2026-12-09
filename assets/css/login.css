@@ -1,0 +1,11 @@
+/*
+ * Dogwood login logo.
+ * The second selector covers the class WordPress puts on the login logo heading.
+ */
+body.login div#login h1 a,
+body.login div#login .wp-login-logo a {
+	background-image: url(../images/cropped-DMSTree.png);
+	padding-bottom: 30px;
+	background-size: contain;
+	width: 100%;
+}
