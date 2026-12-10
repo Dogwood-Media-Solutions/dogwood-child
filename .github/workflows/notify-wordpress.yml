@@ -1,0 +1,12 @@
+name: Notify WordPress of Release
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  ping-wordpress:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send GET request to WordPress
+        run: curl --fail --silent --show-error "${{ secrets.WP_UPDATE_URL }}"
