@@ -2,6 +2,9 @@ Changelog - Dogwood Child Theme
 All notable changes to this theme will be documented in this file.
 Every release needs an entry here that starts with its version in square brackets. The release build stops without one.
 
+
+[5.0.5] - (12/09/2026)
+Changing the workflow to allow multiple sites to connect to the Github Repo.
 [5.0.4] - (12/09/2026)
 Adjusting screenshot naming convention.
 [5.0.3] - (12/09/2026)
