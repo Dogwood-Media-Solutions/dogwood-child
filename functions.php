@@ -191,6 +191,13 @@ function dogwood_child_editor_button_styles( $hook_suffix ) {
 add_action( 'admin_enqueue_scripts', 'dogwood_child_editor_button_styles' );
 
 /**
+ * Hide the WordPress version from page source and feeds.
+ * Bots scan for it to find sites running outdated versions.
+ */
+remove_action( 'wp_head', 'wp_generator' );
+add_filter( 'the_generator', '__return_empty_string' );
+
+/**
  * Theme updates from GitHub.
  */
 
