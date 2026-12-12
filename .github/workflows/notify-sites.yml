@@ -8,7 +8,7 @@
 #     domain in the box to update just that site, or leave it empty for all.
 #
 # SETUP, ONCE
-#   Secret WP_UPDATE_URLS  (Settings > Secrets and variables > Actions)
+#   Secret WP_UPDATE_URLS  (Settings > Environments > production > Environment secrets)
 #   Paste every site's Push-to-Deploy URL into it, one per line, exactly as
 #   Deployer for Git shows it:
 #
@@ -56,6 +56,7 @@ jobs:
   notify:
     name: Update every site
     runs-on: ubuntu-latest
+    environment: production
     timeout-minutes: 180
     steps:
       - name: Call each site's Push-to-Deploy URL
@@ -66,7 +67,7 @@ jobs:
           ONLY: ${{ inputs.only }}
         run: |
           if [ -z "${URLS_1:-}" ]; then
-            echo "::error::The WP_UPDATE_URLS secret is missing or empty. Add it under Settings > Secrets and variables > Actions."
+            echo "::error::The WP_UPDATE_URLS secret is missing or empty. Add it under Settings > Environments > production > Environment secrets."
             exit 1
           fi
 

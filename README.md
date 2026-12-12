@@ -9,16 +9,24 @@ Child theme for Hello Elementor, used on every Dogwood Media Solutions website.
 
 ## How an update reaches a site
 
-1. You change the theme here and raise the `Version` line in `style.css`.
-2. GitHub checks the PHP for syntax errors, builds `dogwood-child.zip`, and
+1. You change the theme on `main` and raise the `Version` line in `style.css`.
+   Pushing to `main` never reaches a site.
+2. You open a pull request from `main` into `production`. Someone other than you
+   approves it and the PHP checks pass, then you merge it.
+3. GitHub checks the PHP for syntax errors, builds `dogwood-child.zip`, and
    publishes it as a **pre-release**. No site can see a pre-release.
-3. You install that zip on a staging site and test it.
-4. You mark the release as the **latest release**.
-5. Each site checks GitHub about twice a day, sees the higher version, verifies
+4. You install that zip on a staging site and test it.
+5. You mark the release as the **latest release**.
+6. Each site checks GitHub about twice a day, sees the higher version, verifies
    the download and installs it. No one logs in to any site.
 
-Step 4 is the only thing standing between a commit and every client site. It is
-there on purpose.
+The pull request approval and step 5 are what stand between a commit and every
+client site. Both are there on purpose.
+
+Sites set up with Deployer for Git get the theme from the `production` branch
+instead, when step 5 runs the "Notify sites of release" workflow. Pick one way
+per site: a site installed from the release zip updates itself, a site on
+Deployer for Git does not (its copy has no real `Update URI`).
 
 ## One-time setup
 
@@ -146,8 +154,13 @@ Anyone who can publish a release here can run code on every Dogwood website.
 
 - Two-factor authentication for everyone with access. Give write access to as few
   people as possible.
-- In Settings > Branches, protect `main` so changes need a pull request and the
-  checks must pass.
+- `production` is locked by a ruleset (Settings > Rules > Rulesets): changes need
+  an approved pull request and passing PHP checks, with no force pushes or
+  deletion. Release tags (`v*`) are locked by a tag ruleset so they cannot be
+  moved or deleted.
+- The site list (`WP_UPDATE_URLS`) lives only in the `production` environment's
+  secrets (Settings > Environments > production), never in the repository's
+  general Actions secrets.
 - **Do not rename or delete the account or the repository.** Sites trust the
   address written into their `style.css`. If the name is ever given up, someone
   else can register it and those sites would trust them. If it must move, first

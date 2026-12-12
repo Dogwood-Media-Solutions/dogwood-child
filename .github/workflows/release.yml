@@ -1,6 +1,6 @@
 # Checks the theme and builds a release.
 #
-# Runs on every push to main. A release is only made when the "Version" line in
+# Runs on every push to production. A release is only made when the "Version" line in
 # style.css is higher than the last release, so day-to-day commits ship nothing.
 #
 # REQUIRE_APPROVAL below decides what happens to a new release:
@@ -14,7 +14,7 @@ name: Release theme
 
 on:
   push:
-    branches: [main]
+    branches: [production]
   pull_request:
   workflow_dispatch:
 
@@ -51,7 +51,7 @@ jobs:
   release:
     name: Build and publish
     needs: check
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/production'
     runs-on: ubuntu-latest
     permissions:
       contents: write
