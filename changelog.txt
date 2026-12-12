@@ -2,7 +2,8 @@ Changelog - Dogwood Child Theme
 All notable changes to this theme will be documented in this file.
 Every release needs an entry here that starts with its version in square brackets. The release build stops without one.
 
-
+[5.0.7] - (12/11/2026)
+Security: removed the WordPress version number from page source and RSS feeds.
 [5.0.6] - (12/10/2026)
 Verifying .yaml files with the newest version.
 [5.0.5] - (12/09/2026)
